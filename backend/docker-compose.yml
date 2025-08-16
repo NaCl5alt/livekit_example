@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: livekit-api-server
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      - PYTHONUNBUFFERED=1
+    networks:
+      - livekit-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+  agent:
+    build:
+      context: .
+      dockerfile: Dockerfile.agent
+    container_name: livekit-agent-session
+    env_file:
+      - .env
+    environment:
+      - PYTHONUNBUFFERED=1
+    networks:
+      - livekit-network
+    depends_on:
+      - api
+    restart: unless-stopped
+    volumes:
+      # Mount avatar image if you want to update it without rebuilding
+      - ./src/agent/avatar.png:/app/src/agent/avatar.png:ro
+
+networks:
+  livekit-network:
+    driver: bridge
+
+volumes:
+  agent-data:
