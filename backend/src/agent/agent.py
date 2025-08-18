@@ -1,11 +1,15 @@
+import json
 import logging
 import os
-from PIL import Image
-from livekit.agents import JobContext, WorkerOptions, cli, AgentSession, Agent
-from livekit.plugins import elevenlabs, silero, hedra, openai
+
+from livekit.agents import Agent, AgentSession, JobContext
+from livekit.plugins import elevenlabs, hedra, openai, silero
 from livekit.plugins.turn_detector.multilingual import MultilingualModel
+from PIL import Image
+from pydantic.dataclasses import dataclass
 
 logger = logging.getLogger("voice-assistant")
+
 
 def prewarm(proc: JobContext):
     """Prewarm the voice assistant to reduce latency."""
@@ -18,20 +22,35 @@ class AssistantManager(Agent):
             instructions="あなたは、親切な音声アシスタントチームのマネージャーです。",
         )
 
+
+@dataclass
+class MetaData:
+    avatar_image: str = "avatar.png"
+
+
 async def entrypoint(ctx: JobContext):
     """Main entry point for the voice assistant agent."""
 
+    try:
+        metadata = MetaData(**json.loads(ctx.job.metadata))
+    except Exception as e:
+        logger.exception(e)
+        metadata = MetaData()
+
+    logger.info(f"MetaData: {metadata}")
+
     avatar_dir = os.path.dirname(os.path.abspath(__file__))
+    avatar_image_filename = metadata.avatar_image
     avatar_image = None
-    
-    for ext in ['.png', '.jpg', '.jpeg']:
-        image_path = os.path.join(avatar_dir, f'avatar{ext}')
-        if os.path.exists(image_path):
-            avatar_image = Image.open(image_path)
-            break
+
+    image_path = os.path.join(avatar_dir, avatar_image_filename)
+    if os.path.exists(image_path):
+        avatar_image = Image.open(image_path)
 
     if not avatar_image:
-        raise FileNotFoundError("No avatar image found. Please place an avatar.png, avatar.jpg, or avatar.jpeg in the avatars directory.")
+        raise FileNotFoundError(
+            "No avatar image found. Please place an avatar.png, avatar.jpg, or avatar.jpeg in the avatars directory."
+        )
 
     avatar_identity = "static-avatar"
     avatar_session = hedra.AvatarSession(
@@ -43,12 +62,9 @@ async def entrypoint(ctx: JobContext):
     agent_session = AgentSession(
         vad=silero.VAD.load(),
         stt=elevenlabs.STT(),
-        llm=openai.LLM(
-            model="gpt-4"
-        ),
+        llm=openai.LLM(model="gpt-4"),
         tts=elevenlabs.TTS(
-            voice_id="ODq5zmih8GrVes37Dizd",
-            model="eleven_multilingual_v2"
+            voice_id="ODq5zmih8GrVes37Dizd", model="eleven_multilingual_v2"
         ),
         turn_detection=MultilingualModel(),
     )
@@ -65,6 +81,3 @@ async def entrypoint(ctx: JobContext):
     )
 
     await agent_session.generate_reply(instructions="ユーザに挨拶してください。")
-
-if __name__ == "__main__":
-    cli.run_app(WorkerOptions(entrypoint_fnc=entrypoint, prewarm_fnc=prewarm))
