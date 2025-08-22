@@ -3,12 +3,15 @@ import logging
 import os
 
 from livekit.agents import Agent, AgentSession, JobContext
-from livekit.plugins import elevenlabs, hedra, openai, silero
+from livekit.plugins import cartesia, hedra, openai, silero
 from livekit.plugins.turn_detector.multilingual import MultilingualModel
 from PIL import Image
 from pydantic.dataclasses import dataclass
 
 logger = logging.getLogger("voice-assistant")
+
+JAPANEASE_MALE_VOICE = "e8a863c6-22c7-4671-86ca-91cacffc038d"
+JAPANEASE_WOMEN_VOICE = "2b568345-1d48-4047-b25f-7baccf842eb0"
 
 
 def prewarm(proc: JobContext):
@@ -61,10 +64,13 @@ async def entrypoint(ctx: JobContext):
     # Create voice assistant
     agent_session = AgentSession(
         vad=silero.VAD.load(),
-        stt=elevenlabs.STT(),
+        stt=cartesia.STT(),
         llm=openai.LLM(model="gpt-4"),
-        tts=elevenlabs.TTS(
-            voice_id="ODq5zmih8GrVes37Dizd", model="eleven_multilingual_v2"
+        tts=cartesia.TTS(
+            model="sonic-2",
+            voice=JAPANEASE_MALE_VOICE
+            if metadata.avatar_image == "avatar.png"
+            else JAPANEASE_WOMEN_VOICE,
         ),
         turn_detection=MultilingualModel(),
     )

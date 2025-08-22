@@ -182,7 +182,7 @@ dependencies = [
     { name = "elevenlabs" },
     { name = "fastapi" },
     { name = "livekit" },
-    { name = "livekit-agents", extra = ["deepgram", "elevenlabs", "hedra", "openai", "silero"] },
+    { name = "livekit-agents", extra = ["cartesia", "deepgram", "elevenlabs", "hedra", "openai", "silero"] },
     { name = "livekit-plugins-turn-detector" },
     { name = "openai" },
     { name = "python-dotenv" },
@@ -197,7 +197,7 @@ requires-dist = [
     { name = "elevenlabs", specifier = ">=2.9.2" },
     { name = "fastapi", specifier = ">=0.104.0" },
     { name = "livekit", specifier = ">=1.0.12" },
-    { name = "livekit-agents", extras = ["deepgram", "elevenlabs", "hedra", "openai", "silero"], specifier = "~=1.2" },
+    { name = "livekit-agents", extras = ["cartesia", "deepgram", "elevenlabs", "hedra", "openai", "silero"], specifier = "~=1.2" },
     { name = "livekit-plugins-turn-detector", specifier = ">=1.2.5" },
     { name = "openai", specifier = ">=1.99.9" },
     { name = "python-dotenv", specifier = ">=1.1.1" },
@@ -789,6 +789,9 @@ wheels = [
 ]
 
 [package.optional-dependencies]
+cartesia = [
+    { name = "livekit-plugins-cartesia" },
+]
 codecs = [
     { name = "av" },
     { name = "numpy" },
@@ -848,6 +851,18 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/71/e2/3c1671f7ed50db09813f6f06581b3acc93935f88352f96ce141b93e1f098/livekit_blingfire-1.0.0-cp313-cp313-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:3c8d3a92a34925063ac05e70f6d4eebfeb9f9e29816868dece7159688b68cefe", size = 158534, upload-time = "2025-06-30T14:56:23.616Z" },
     { url = "https://files.pythonhosted.org/packages/14/e6/9f21edfdc7284d89e3f6a61db662e5b4eda45a7657628dd55308164386c0/livekit_blingfire-1.0.0-cp313-cp313-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:212ffef06b2e832758afcd1d19c709068207ad71f2fb5b426b6bb8e2773e9673", size = 167224, upload-time = "2025-06-30T14:56:24.811Z" },
     { url = "https://files.pythonhosted.org/packages/1f/d0/307cc89438888067a17a0c33329d59867516a616aab7618dcb43987165ea/livekit_blingfire-1.0.0-cp313-cp313-win_amd64.whl", hash = "sha256:f3f4df6a51171a88c6863cea01c607661d6d6bc0398976a37ba0e4b3e3283433", size = 125486, upload-time = "2025-06-30T14:56:26.1Z" },
+]
+
+[[package]]
+name = "livekit-plugins-cartesia"
+version = "1.2.5"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "livekit-agents" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/f6/93/3f126e9a43c1045484316dadb5034256898662cb7507ff70144f49531b4c/livekit_plugins_cartesia-1.2.5.tar.gz", hash = "sha256:1a2951f87612a0fda0324bb1f4cc0e22d9625ba467c597a8f16d0676474d58ce", size = 10537, upload-time = "2025-08-10T10:21:39.143Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/0c/cf/5553b90b655ed7206b34a4ff224f563fd9a2bc717d3bd7020f38089cd972/livekit_plugins_cartesia-1.2.5-py3-none-any.whl", hash = "sha256:2c61c872b1c4922f580a532a8cf21226913ecc4d834632082d936d82d58af43c", size = 13044, upload-time = "2025-08-10T10:21:37.831Z" },
 ]
 
 [[package]]
